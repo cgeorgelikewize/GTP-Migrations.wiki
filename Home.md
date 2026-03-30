@@ -78,3 +78,64 @@ flowchart LR
     F2 --> H2
     F2 --> Z
 ```
+
+```mermaid
+sequenceDiagram
+    participant HITS
+    participant CE
+    participant RLS
+    participant JDE
+    participant Courier
+
+    %% Initial Quote Flow
+    HITS->>CE: Get Estimate (List of SKUs)
+    CE-->>HITS: Estimate Response
+
+    HITS->>CE: Get Questions (SKU)
+    CE-->>HITS: Questions
+
+    HITS->>CE: Get Quote (SKU, Answers)
+    CE-->>HITS: Device Info
+
+    HITS->>CE: Get Quote (TradeId)
+    CE-->>HITS: Quote / Eligibility
+
+    HITS->>CE: Confirm
+    CE-->>HITS:
+
+    %% Order Export / ASN
+    HITS->>RLS: Order Export (ASN / RMA, TradeId)
+    RLS-->>HITS: ASN Created
+
+    HITS->>RLS: Cancel ASN
+    CE-->>HITS:
+
+    HITS->>CE: Cancel Trade
+    CE-->>HITS:
+
+    %% Shipping
+    HITS->>Courier: Request Tracking Label
+    Courier-->>HITS: Tracking Number
+
+    HITS->>RLS: Package (Tracking)
+    RLS-->>HITS:
+
+    %% Inspection / Return Processing
+    RLS->>CE: Triage Questions
+    CE-->>RLS: Questions
+
+    RLS->>CE: Device Inspection Status
+    CE-->>RLS: Value
+
+    RLS->>HITS: Process Return Equipment (ASN, grade)
+    HITS-->>RLS:
+
+    HITS->>CE: Order Detail
+    CE-->>HITS: Questions, Answers, Value, Grade, Error Codes
+
+    HITS->>CE: Update (Consent Accept/Reject)
+    CE-->>HITS:
+    %% Final Disposition
+    HITS->>JDE: Disposition Value
+    JDE-->>HITS:
+```
