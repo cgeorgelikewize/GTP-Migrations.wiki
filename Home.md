@@ -1,5 +1,8 @@
 Welcome to the GTP-Migrations wiki!
 
+## Current Flow
+
+```mermaid
 flowchart LR
     %% Swimlanes
     subgraph RP[Rogers Portal]
@@ -27,9 +30,11 @@ flowchart LR
     %% External interactions
     E -->|Get Shipping Label| G
     F --> H1
+```
 
+## Future Flow
 
-
+```mermaid
 flowchart LR
     %% Swimlanes
     subgraph RP[Rogers Portal]
@@ -72,3 +77,4 @@ flowchart LR
     E -->|Get Shipping Label| H1
     F2 --> H2
     F2 --> Z
+```
