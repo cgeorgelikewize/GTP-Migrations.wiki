@@ -139,3 +139,85 @@ sequenceDiagram
     HITS->>JDE: Disposition Value
     JDE-->>HITS:
 ```
+
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant HITS
+    participant GTP
+    participant NetSuite
+    participant Courier
+
+    %% ---------------------------
+    %% Quote / Trade Flow via GTP
+    %% ---------------------------
+    rect rgb(245,245,245)
+    Note over HITS,GTP: Quote & Trade Flow
+
+    HITS->>GTP: Get Estimate (List of SKUs)
+    GTP-->>HITS: Estimate Response
+
+    HITS->>GTP: Get Questions (SKU)
+    GTP-->>HITS: Questions
+
+    HITS->>GTP: Get Quote (SKU, Answers)
+    GTP-->>HITS: Device Info
+
+    HITS->>GTP: Get Quote (TradeId)
+    GTP-->>HITS: Quote / Eligibility
+
+    HITS->>GTP: Confirm Trade
+    end
+
+    %% ---------------------------
+    %% ASN Creation via GTP -> NetSuite
+    %% ---------------------------
+    rect rgb(235,235,255)
+    Note over HITS,NetSuite: ASN via GTP
+
+    HITS->>GTP: Create BoxKit (BoxRMA, Devices)
+    GTP->>NetSuite: Create ASN
+    NetSuite-->>GTP: ASN Response
+    GTP-->>HITS: BoxKit / ASN Confirmed
+    end
+
+    %% ---------------------------
+    %% Shipping
+    %% ---------------------------
+    rect rgb(245,255,245)
+    Note over HITS,Courier: Shipping
+
+    HITS->>Courier: Request Tracking Label
+    Courier-->>HITS: Tracking Number
+
+    HITS->>GTP: Package (Tracking Info)
+    GTP->>NetSuite: Update Shipment
+    NetSuite-->>GTP: Ack
+    GTP-->>HITS: Shipment Confirmed
+    end
+
+    %% ---------------------------
+    %% Inspection / Return Processing
+    %% ---------------------------
+    rect rgb(255,245,245)
+    Note over GTP,NetSuite: Inspection & Return
+
+    GTP->>NetSuite: Triage Questions
+    NetSuite-->>GTP: Questions
+
+    GTP->>NetSuite: Device Inspection Status
+    NetSuite-->>GTP: Value
+
+    GTP-->>HITS: Process Return Equipment (ASN, Grade)
+
+    HITS->>GTP: Order Detail Request
+    GTP->>NetSuite: Fetch Order Details
+    NetSuite-->>GTP: Questions, Answers, Value, Grade, Errors
+    GTP-->>HITS: Order Detail Response
+
+    HITS->>GTP: Update (Consent Accept/Reject)
+    GTP->>NetSuite: Update Disposition
+    NetSuite-->>GTP: Ack
+    end
+```
