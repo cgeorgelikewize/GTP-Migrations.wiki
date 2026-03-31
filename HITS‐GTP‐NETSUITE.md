@@ -1,3 +1,4 @@
+```mermaid
 sequenceDiagram
     participant HITS
     participant GTP
@@ -63,4 +64,4 @@ sequenceDiagram
     GTP->>+NetSuite: Create SO
     NetSuite-->>-GTP: Ack
     GTP-->>-HITS: Ack
-    
+ ```
