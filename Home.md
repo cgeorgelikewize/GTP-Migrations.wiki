@@ -143,75 +143,68 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    autonumber
     participant HITS
     participant GTP
     participant NetSuite
     participant Courier
+    
 
-    %% ---------------------------
-    %% Quote / Trade Flow via GTP
-    %% ---------------------------
-    rect rgb(245,245,245)
-    Note over HITS, GTP: Quote & Trade Flow
 
-    HITS->>GTP: Get Estimate (List of SKUs)
-    GTP-->>HITS: Estimate Response
+    HITS->>+GTP: Get Estimate (List of SKUs)
+    GTP-->>-HITS: Estimate Response
 
-    HITS->>GTP: Get Questions (SKU)
-    GTP-->>HITS: Questions
+    HITS->>+GTP: Get Questions (SKU)
+    GTP-->>-HITS: Questions
 
-    HITS->>GTP: Get Quote (SKU, Answers)
-    GTP-->>HITS: Device Info
+    HITS->>+GTP: Get Quote (SKU, Answers)
+    GTP-->>-HITS: Quote ID
 
-    HITS->>GTP: Get Quote (TradeId)
-    GTP-->>HITS: Quote / Eligibility
+    HITS->>+GTP: Get Quote (Quote ID)
+    GTP-->>-HITS: Quote / Eligibility
 
-    HITS->>GTP: Confirm Trade
-    end
+    HITS->>+GTP: Confirm Trade
+    GTP-->>-HITS: Trade ID
+    
 
-    %% ---------------------------
-    %% ASN Creation via GTP -> NetSuite
-    %% ---------------------------
-    rect rgb(235,235,255)
+ 
     Note over HITS, NetSuite: ASN via GTP
 
-    HITS->>GTP: Create BoxKit (BoxRMA, Devices)
-    GTP->>NetSuite: Create ASN
-    NetSuite-->>GTP: ASN Response
-    GTP-->>HITS: BoxKit / ASN Confirmed
-    end
+    HITS->>+GTP: Create BoxKit (BoxRMA, Devices)
+    GTP->>+NetSuite: Create ASN
+    NetSuite-->-GTP: ASN Response
+    GTP-->>-HITS: BoxKit / ASN Confirmed
+    
 
-    %% ---------------------------
-    %% Shipping
-    %% ---------------------------
-    rect rgb(245,255,245)
+
     Note over HITS, Courier: Shipping
 
-    HITS->>Courier: Request Tracking Label
-    Courier-->>HITS: Tracking Number
-    end
-   
+    HITS->>+Courier: Request Tracking Label
+    Courier-->>-HITS: Tracking Number
+    
 
-    %% ---------------------------
-    %% Inspection / Return Processing
-    %% ---------------------------
-    rect rgb(255,245,245)
     Note over GTP, NetSuite: Inspection & Return
 
-    GTP->>NetSuite: Triage Questions
-    NetSuite-->>GTP: Questions
+    NetSuite->>+GTP: Lock Status
+    GTP-->>-NetSuite: Ack
 
-    GTP->>NetSuite: Device Inspection Status
-    NetSuite-->>GTP: Value
+    NetSuite->>+GTP: Device Inspection Status
+    GTP-->>-NetSuite: Hold/Accept
 
-    GTP-->>HITS: Trade Update (webhook) (ASN, Grade)
+    GTP-->>HITS: Trade Update (webhook) (ASN, Grade, status update, quote value)
 
-    HITS->>GTP: Order Detail Request
-    GTP-->>HITS: Order Detail Response
+    HITS->>+GTP: Order Detail Request
+    GTP-->>-HITS: Order Detail Response
 
-    HITS->>GTP: Update (Consent Accept/Reject)
-    GTP->>NetSuite: Update Disposition
-    NetSuite-->>GTP: Ack
-    end
+    HITS->>+GTP: Update (Consent Accept)
+    GTP->>+NetSuite: Update (Consent Accept)
+    NetSuite-->>-GTP: Ack
+    GTP-->>-HITS: Ack
+
+    HITS->>+GTP: Update (Consent Reject)
+    GTP->>+NetSuite: Update (Consent Reject)
+    NetSuite-->>-GTP: Ack
+    GTP->>+NetSuite: Create SO
+    NetSuite-->>-GTP: Ack
+    GTP-->>-HITS: Ack
+    
 ```
