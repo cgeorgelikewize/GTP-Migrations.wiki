@@ -31,8 +31,12 @@ sequenceDiagram
     Infios-->>-GTP: Ack
     GTP-->>-HITS: Trade ID
     
+    HITS->>+GTP: Create Bulk Box (BoxRMA, Devices)
+    GTP->>+Infios: Create ASN
+    Infios-->-GTP: ASN Response
+    GTP-->>-HITS: ASN Confirmed
 
-    HITS->>+GTP: Create BoxKit (BoxRMA, Devices)
+    HITS->>+GTP: Create BoxKit 
     GTP->>+Boomi: Request Tracking Label
     Boomi->>+Courier: Request Tracking Label
     Courier-->>-Boomi: Tracking Number, Label
