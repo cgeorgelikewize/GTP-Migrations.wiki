@@ -3,6 +3,8 @@ sequenceDiagram
     participant HITS
     participant GTP
     participant NetSuite
+    participant Boomi
+    participant Infios
     participant Courier
     
 
@@ -25,27 +27,33 @@ sequenceDiagram
     HITS->>+GTP: Confirm Trade
     GTP->>+NetSuite: Create PO (Consent Reject)
     NetSuite-->>-GTP: Ack
-    GTP->>+NetSuite: Create ASN
-    NetSuite-->>-GTP: Ack
+    GTP->>+Infios: Create ASN
+    Infios-->>-GTP: Ack
     GTP-->>-HITS: Trade ID
     
 
     HITS->>+GTP: Create BoxKit (BoxRMA, Devices)
-    GTP->>+NetSuite: Create ASN
-    NetSuite-->-GTP: ASN Response
-    GTP-->>-HITS: BoxKit / ASN Confirmed
+    GTP->>+Boomi: Request Tracking Label
+    Boomi->>+Courier: Request Tracking Label
+    Courier-->>-Boomi: Tracking Number, Label
+    Boomi-->>-GTP: Tracking Number, Label
+    GTP->>+Netsuite: Create SO
+    Netsuite-->-GTP: SO Response
+    GTP-->>-HITS: BoxKit / SO Confirmed
     
-
-    HITS->>+Courier: Request Tracking Label
-    Courier-->>-HITS: Tracking Number
-    
+    HITS->>+GTP: Create Label
+    GTP->>+Boomi: Request Tracking Label
+    Boomi->>+Courier: Request Tracking Label
+    Courier-->>-Boomi: Tracking Number, Label
+    Boomi-->>-GTP: Tracking Number, Label
+    GTP-->>-HITS: Label
 
     Note over HITS, NetSuite: Inspection & Return
 
-    NetSuite->>+GTP: Lock Status
+    NetSuite->>+GTP: Lock Status, Received, Dock Scan
     GTP-->>-NetSuite: Ack
 
-    NetSuite->>+GTP: Device Inspection Status
+    NetSuite->>+GTP: Device Inspection Status (submit Assessment)
     GTP-->>-NetSuite: Hold/Accept
 
     GTP-->>HITS: Trade Update (webhook) (ASN, Grade, status update, quote value)
