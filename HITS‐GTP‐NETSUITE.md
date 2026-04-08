@@ -2,10 +2,11 @@
 sequenceDiagram
     participant HITS
     participant GTP
-    participant NetSuite
+    participant Netsuite
     participant Boomi
     participant Infios
-    participant Courier
+    participant Easypost
+  
     
 
 
@@ -16,49 +17,57 @@ sequenceDiagram
     GTP-->>-HITS: Questions
 
     HITS->>+GTP: Get Quote (SKU, Answers)
-    GTP-->>-HITS: Quote ID
+    GTP-->>-HITS: Quote / Eligibility
 
-    HITS->>+GTP: Get Quote (Quote ID)
+    HITS->>+GTP: Create Quote (SKU, Answers)
     GTP-->>-HITS: Quote / Eligibility
 
     HITS->>+GTP: Apply Promotion (Quote ID, Coupon Code, TradeUP SKU)
     GTP-->>-HITS: Quote / Promotion Value
 
     HITS->>+GTP: Confirm Trade
-    GTP->>+NetSuite: Create PO (Consent Reject)
-    NetSuite-->>-GTP: Ack
+    GTP->>+Netsuite: Create PO (Consent Reject)
+    Netsuite-->>-GTP: Ack
     GTP->>+Infios: Create ASN
     Infios-->>-GTP: Ack
     GTP-->>-HITS: Trade ID
     
+    HITS->>+GTP: Create BoxKit 
+    GTP->>+Boomi: Request Tracking Label
+    Boomi->>+Easypost: Request Tracking Label
+    Easypost-->>-Boomi: Tracking Number, Label
+    Boomi-->>-GTP: Tracking Number, Label
+    GTP->>+Netsuite: Create SO
+    Netsuite-->-GTP: SO Response
+    GTP-->>-HITS: BoxKit / SO Confirmed
+
+    HITS->>+GTP: Box Replenishment 
+    GTP->>+Netsuite: Create SO
+    Netsuite-->-GTP: SO Response
+    GTP-->>-HITS: SO Confirmed
+
+
     HITS->>+GTP: Create Bulk Box (BoxRMA, Devices)
     GTP->>+Infios: Create ASN
     Infios-->-GTP: ASN Response
     GTP-->>-HITS: ASN Confirmed
 
-    HITS->>+GTP: Create BoxKit 
-    GTP->>+Boomi: Request Tracking Label
-    Boomi->>+Courier: Request Tracking Label
-    Courier-->>-Boomi: Tracking Number, Label
-    Boomi-->>-GTP: Tracking Number, Label
-    GTP->>+Netsuite: Create SO
-    Netsuite-->-GTP: SO Response
-    GTP-->>-HITS: BoxKit / SO Confirmed
+  
     
     HITS->>+GTP: Create Label
     GTP->>+Boomi: Request Tracking Label
-    Boomi->>+Courier: Request Tracking Label
-    Courier-->>-Boomi: Tracking Number, Label
+    Boomi->>+Easypost: Request Tracking Label
+    Easypost-->>-Boomi: Tracking Number, Label
     Boomi-->>-GTP: Tracking Number, Label
     GTP-->>-HITS: Label
 
-    Note over HITS, NetSuite: Inspection & Return
+    Note over HITS, Netsuite: Inspection & Return
 
-    NetSuite->>+GTP: Lock Status, Received, Dock Scan
-    GTP-->>-NetSuite: Ack
+    Netsuite->>+GTP: Lock Status, Received, Dock Scan
+    GTP-->>-Netsuite: Ack
 
-    NetSuite->>+GTP: Device Inspection Status (submit Assessment)
-    GTP-->>-NetSuite: Hold/Accept
+    Netsuite->>+GTP: Device Inspection Status (submit Assessment)
+    GTP-->>-Netsuite: Hold/Accept
 
     GTP-->>HITS: Trade Update (webhook) (ASN, Grade, status update, quote value)
 
@@ -66,14 +75,14 @@ sequenceDiagram
     GTP-->>-HITS: Order Detail Response
 
     HITS->>+GTP: Update (Consent Accept)
-    GTP->>+NetSuite: Update (Consent Accept)
-    NetSuite-->>-GTP: Ack
+    GTP->>+Netsuite: Update (Consent Accept)
+    Netsuite-->>-GTP: Ack
     GTP-->>-HITS: Ack
 
     HITS->>+GTP: Update (Consent Reject)
-    GTP->>+NetSuite: Update (Consent Reject)
-    NetSuite-->>-GTP: Ack
-    GTP->>+NetSuite: Create SO
-    NetSuite-->>-GTP: Ack
+    GTP->>+Netsuite: Update (Consent Reject)
+    Netsuite-->>-GTP: Ack
+    GTP->>+Netsuite: Create SO
+    Netsuite-->>-GTP: Ack
     GTP-->>-HITS: Ack
  ```
