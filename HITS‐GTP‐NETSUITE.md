@@ -26,7 +26,7 @@ sequenceDiagram
     GTP-->>-HITS: Quote / Promotion Value
 
     HITS->>+GTP: Confirm Trade
-    GTP->>+Netsuite: Create PO (Consent Reject)
+    GTP->>+Netsuite: Create PO 
     Netsuite-->>-GTP: Ack
     GTP->>+Infios: Create ASN
     Infios-->>-GTP: Ack
@@ -34,7 +34,7 @@ sequenceDiagram
     
     HITS->>+GTP: Create BoxKit 
     GTP->>+Boomi: Request Tracking Label
-    Boomi->>+Easypost: Request Tracking Label
+    Boomi->>+Easypost: Request Shipping Label
     Easypost-->>-Boomi: Tracking Number, Label
     Boomi-->>-GTP: Tracking Number, Label
     GTP->>+Netsuite: Create SO
