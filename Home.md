@@ -130,11 +130,11 @@ sequenceDiagram
 
     Note over HITS, Netsuite: Inspection & Return
 
-    Netsuite->>+GTP: Lock Status, Received, Dock Scan
-    GTP-->>-Netsuite: Ack
+    Infios->>+GTP: Lock Status, Received, Dock Scan
+    GTP-->>-Infios: Ack
 
-    Netsuite->>+GTP: Device Inspection Status (submit Assessment)
-    GTP-->>-Netsuite: Hold/Accept
+    Infios->>+GTP: Device Inspection Status (submit Assessment)
+    GTP-->>-Infios: Hold/Accept
 
     GTP-->>HITS: Trade Update (webhook) (ASN, Grade, status update, quote value)
 
@@ -142,15 +142,15 @@ sequenceDiagram
     GTP-->>-HITS: Order Detail Response
 
     HITS->>+GTP: Update (Consent Accept)
-    GTP->>+Netsuite: Update (Consent Accept)
-    Netsuite-->>-GTP: Ack
+    GTP->>+Infios: Update (Consent Accept)
+    Infios-->>-GTP: Ack
     GTP-->>-HITS: Ack
 
     HITS->>+GTP: Update (Consent Reject)
-    GTP->>+Netsuite: Update (Consent Reject)
-    Netsuite-->>-GTP: Ack
-    GTP->>+Netsuite: Create SO
-    Netsuite-->>-GTP: Ack
+    GTP->>+Infios: Update (Consent Reject)
+    Infios-->>-GTP: Ack
+    GTP->>+Infios: Create SO
+    Infios-->>-GTP: Ack
     GTP-->>-HITS: Ack
  ```
 
